@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState, type FormEvent, type ReactNode } from "react";
+import { useLayoutEffect, useMemo, useRef, useState, type FormEvent, type ReactNode } from "react";
 import Link from "next/link";
 import { AlertTriangle, Globe2, Loader2, Save } from "lucide-react";
 import { z } from "zod";
@@ -49,6 +49,23 @@ export function EventForm({ initial, submitLabel, mode, onSubmit, cancelHref }: 
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [serverError, setServerError] = useState<string | null>(null);
   const [pending, setPending] = useState(false);
+
+  // cacheComponents keeps a page alive (hidden by React <Activity>) after you
+  // navigate away, so without this, Cancel and coming back would show the old
+  // values and validation errors. The cleanup runs when the page is hidden, so
+  // every visit starts from a clean form.
+  const initialRef = useRef(initial);
+  useLayoutEffect(() => {
+    initialRef.current = initial;
+  }, [initial]);
+  useLayoutEffect(() => {
+    return () => {
+      setValues(initialRef.current ?? emptyValues());
+      setErrors({});
+      setServerError(null);
+      setPending(false);
+    };
+  }, []);
 
   const zones = useMemo(() => {
     const list = listTimeZones();
@@ -145,7 +162,7 @@ export function EventForm({ initial, submitLabel, mode, onSubmit, cancelHref }: 
       )}
 
       <Section title="Basics" description="What is the event and what should people expect?">
-        <FormField id="title" label="Title" error={errors.title}>
+        <FormField required id="title" label="Title" error={errors.title}>
           <Input
             {...fieldAria("title", errors.title)}
             className="h-11"
@@ -156,6 +173,7 @@ export function EventForm({ initial, submitLabel, mode, onSubmit, cancelHref }: 
           />
         </FormField>
         <FormField
+          required
           id="description"
           label="Description"
           error={errors.description}
@@ -177,7 +195,7 @@ export function EventForm({ initial, submitLabel, mode, onSubmit, cancelHref }: 
         description="Enter the local time at the venue and pick its time zone."
       >
         <div className="grid gap-4 sm:grid-cols-2">
-          <FormField id="date" label="Date" error={errors.date}>
+          <FormField required id="date" label="Date" error={errors.date}>
             <Input
               {...fieldAria("date", errors.date)}
               type="date"
@@ -186,7 +204,7 @@ export function EventForm({ initial, submitLabel, mode, onSubmit, cancelHref }: 
               onChange={(e) => set("date")(e.target.value)}
             />
           </FormField>
-          <FormField id="time" label="Start time" error={errors.time}>
+          <FormField required id="time" label="Start time" error={errors.time}>
             <Input
               {...fieldAria("time", errors.time)}
               type="time"
@@ -196,7 +214,7 @@ export function EventForm({ initial, submitLabel, mode, onSubmit, cancelHref }: 
             />
           </FormField>
         </div>
-        <FormField id="timeZone" label="Time zone" error={errors.timeZone}>
+        <FormField required id="timeZone" label="Time zone" error={errors.timeZone}>
           <select
             {...fieldAria("timeZone", errors.timeZone)}
             className={selectClass}
@@ -229,7 +247,7 @@ export function EventForm({ initial, submitLabel, mode, onSubmit, cancelHref }: 
         title="Venue and capacity"
         description="Where it happens and how many people can attend."
       >
-        <FormField id="location" label="Location" error={errors.location}>
+        <FormField required id="location" label="Location" error={errors.location}>
           <Input
             {...fieldAria("location", errors.location)}
             className="h-11"
@@ -240,6 +258,7 @@ export function EventForm({ initial, submitLabel, mode, onSubmit, cancelHref }: 
           />
         </FormField>
         <FormField
+          required
           id="capacity"
           label="Capacity"
           error={errors.capacity}

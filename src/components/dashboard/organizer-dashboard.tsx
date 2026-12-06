@@ -1,10 +1,12 @@
 "use client";
 
+import { useMemo, useState } from "react";
 import Link from "next/link";
 import {
   Ban,
   CalendarPlus,
   CalendarRange,
+  CalendarSearch,
   Eye,
   MoreHorizontal,
   Pencil,
@@ -14,6 +16,12 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 import { ConfirmDialog } from "@/components/confirm-dialog";
+import {
+  EventFiltersBar,
+  applyEventFilters,
+  emptyFilters,
+  type EventFilters,
+} from "@/components/dashboard/event-filters";
 import { EventSummary } from "@/components/event-summary";
 import { EventStatusBadge } from "@/components/event-badges";
 import { PlacesMeter } from "@/components/places-meter";
@@ -37,7 +45,7 @@ import {
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { useEventAction, useOrganizerEvents } from "@/hooks/useOrganizer";
 import { errorMessage } from "@/lib/api-client";
-import { formatEventDateTime } from "@/lib/time";
+import { formatEventDateLines } from "@/lib/time";
 import type { OrganizerEventDTO, UserDTO } from "@/types/api";
 
 /** Mirrors the server rules so actions that would be refused aren't offered. */
@@ -53,6 +61,8 @@ function canPublish(e: OrganizerEventDTO) {
 
 export function OrganizerDashboard({ user }: { user: UserDTO }) {
   const { data, isPending, isError, error, refetch } = useOrganizerEvents();
+  const [filters, setFilters] = useState<EventFilters>(emptyFilters);
+  const visible = useMemo(() => (data ? applyEventFilters(data, filters) : []), [data, filters]);
 
   const stats = data
     ? [
@@ -88,7 +98,7 @@ export function OrganizerDashboard({ user }: { user: UserDTO }) {
       />
 
       {isPending ? (
-        <TableSkeleton rows={4} cols={6} />
+        <TableSkeleton rows={4} cols={5} />
       ) : isError ? (
         <ErrorState
           title="Couldn't load your events"
@@ -119,26 +129,47 @@ export function OrganizerDashboard({ user }: { user: UserDTO }) {
               </div>
             ))}
           </div>
-          <div className="overflow-hidden rounded-card border bg-card">
-            <Table>
-              <TableHeader>
-                <TableRow className="bg-muted/50 hover:bg-muted/50">
-                  <TableHead className="pl-5">Event</TableHead>
-                  <TableHead>Status</TableHead>
-                  <TableHead>Date</TableHead>
-                  <TableHead className="text-right">Capacity</TableHead>
-                  <TableHead className="text-right">Registered</TableHead>
-                  <TableHead className="min-w-40">Places remaining</TableHead>
-                  <TableHead className="pr-5 text-right">Actions</TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {data.map((event) => (
-                  <EventRow key={event.id} event={event} />
-                ))}
-              </TableBody>
-            </Table>
-          </div>
+          <EventFiltersBar
+            filters={filters}
+            onChange={setFilters}
+            shown={visible.length}
+            total={data.length}
+          />
+          {visible.length === 0 ? (
+            <EmptyState
+              icon={<CalendarSearch />}
+              title="No events match your filters"
+              description="Try a different search term, or widen the status, timing or date range."
+              action={
+                <Button
+                  variant="outline"
+                  className="cursor-pointer"
+                  onClick={() => setFilters(emptyFilters)}
+                >
+                  Clear search and filters
+                </Button>
+              }
+            />
+          ) : (
+            <div className="overflow-hidden rounded-card border bg-card">
+              <Table>
+                <TableHeader>
+                  <TableRow className="bg-muted/50 hover:bg-muted/50">
+                    <TableHead className="h-11 w-full pl-5">Event</TableHead>
+                    <TableHead className="h-11 px-4">Status</TableHead>
+                    <TableHead className="h-11 px-4">Date</TableHead>
+                    <TableHead className="h-11 px-4">Bookings</TableHead>
+                    <TableHead className="h-11 pr-5 pl-4 text-right">Actions</TableHead>
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
+                  {visible.map((event) => (
+                    <EventRow key={event.id} event={event} />
+                  ))}
+                </TableBody>
+              </Table>
+            </div>
+          )}
         </>
       )}
     </div>
@@ -154,11 +185,16 @@ function EventRow({ event }: { event: OrganizerEventDTO }) {
     <TableRow
       className={event.status === "canceled" || event.isStarted ? "text-muted-foreground" : ""}
     >
-      <TableCell className="max-w-64 pl-5">
-        <p className="truncate font-medium text-foreground">{event.title}</p>
-        <p className="truncate text-xs text-muted-foreground">{event.location}</p>
+      <TableCell className="min-w-56 py-3.5 pl-5 whitespace-normal">
+        <Link
+          href={`/dashboard/organizer/events/${event.id}/registrations`}
+          className="line-clamp-2 font-medium text-foreground hover:underline"
+        >
+          {event.title}
+        </Link>
+        <p className="mt-0.5 truncate text-xs text-muted-foreground">{event.location}</p>
       </TableCell>
-      <TableCell>
+      <TableCell className="px-4 py-3.5">
         <div className="flex flex-col items-start gap-1">
           <EventStatusBadge status={event.status} />
           {event.isStarted && event.status !== "canceled" && (
@@ -166,23 +202,13 @@ function EventRow({ event }: { event: OrganizerEventDTO }) {
           )}
         </div>
       </TableCell>
-      <TableCell className="text-sm whitespace-nowrap">
-        {formatEventDateTime(event.startsAt, event.timeZone)}
+      <TableCell className="px-4 py-3.5">
+        <DateLines startsAt={event.startsAt} timeZone={event.timeZone} />
       </TableCell>
-      <TableCell className="text-right tabular-nums">{event.capacity}</TableCell>
-      <TableCell className="text-right tabular-nums">{event.activeRegistrations}</TableCell>
-      <TableCell>
-        <div className="flex items-center gap-3">
-          <span className="w-8 text-right font-medium tabular-nums">{event.placesRemaining}</span>
-          <PlacesMeter
-            className="flex-1"
-            capacity={event.capacity}
-            registered={event.registeredCount}
-            showLabel={false}
-          />
-        </div>
+      <TableCell className="px-4 py-3.5">
+        <Bookings event={event} />
       </TableCell>
-      <TableCell className="pr-5">
+      <TableCell className="py-3.5 pr-5 pl-4">
         <div className="flex items-center justify-end gap-1">
           {canPublish(event) && (
             <ConfirmDialog
@@ -297,6 +323,35 @@ function EventRow({ event }: { event: OrganizerEventDTO }) {
         </div>
       </TableCell>
     </TableRow>
+  );
+}
+
+function DateLines({ startsAt, timeZone }: { startsAt: string; timeZone: string }) {
+  const { date, time } = formatEventDateLines(startsAt, timeZone);
+  return (
+    <div className="text-sm">
+      <p className="text-foreground">{date}</p>
+      <p className="text-xs text-muted-foreground">{time}</p>
+    </div>
+  );
+}
+
+/** Capacity, registrations and places left in one compact cell. */
+function Bookings({ event }: { event: OrganizerEventDTO }) {
+  const full = event.placesRemaining === 0;
+  return (
+    <div className="w-44 space-y-1.5">
+      <div className="flex items-baseline justify-between gap-3 text-xs tabular-nums">
+        <span>
+          <span className="text-sm font-medium text-foreground">{event.activeRegistrations}</span>
+          <span className="text-muted-foreground"> / {event.capacity} booked</span>
+        </span>
+        <span className={full ? "font-medium text-coral" : "text-muted-foreground"}>
+          {full ? "Full" : `${event.placesRemaining} left`}
+        </span>
+      </div>
+      <PlacesMeter capacity={event.capacity} registered={event.registeredCount} showLabel={false} />
+    </div>
   );
 }
 

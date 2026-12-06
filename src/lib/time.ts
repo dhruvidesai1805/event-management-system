@@ -98,6 +98,15 @@ export function formatEventDateTime(instant: Date | string, timeZone: string): s
   return `${formatInTimeZone(d, timeZone, "EEE, d MMM yyyy, h:mm a")} ${zoneAbbreviation(d, timeZone)}`;
 }
 
+/** Date and time on separate lines, e.g. { date: "Wed, 16 Dec 2026", time: "6:00 PM IST" }. */
+export function formatEventDateLines(instant: Date | string, timeZone: string) {
+  const d = typeof instant === "string" ? new Date(instant) : instant;
+  return {
+    date: formatInTimeZone(d, timeZone, "EEE, d MMM yyyy"),
+    time: `${formatInTimeZone(d, timeZone, "h:mm a")} ${zoneAbbreviation(d, timeZone)}`,
+  };
+}
+
 export function formatEventParts(instant: Date | string, timeZone: string) {
   const d = typeof instant === "string" ? new Date(instant) : instant;
   return {

@@ -1,21 +1,17 @@
 import { z } from "zod";
 import { USER_ROLES } from "@/models/roles";
+import { missingOr, requiredMessage, requiredText } from "@/validators/required";
 
-export const emailSchema = z
-  .string({ error: "Email is required" })
-  .trim()
+export const emailSchema = requiredText("Email")
   .toLowerCase()
   .pipe(z.email("Enter a valid email address"));
 
 export const signupSchema = z.object({
-  name: z
-    .string({ error: "Name is required" })
-    .trim()
-    .min(1, "Name is required")
-    .max(100, "Name must be at most 100 characters"),
+  name: requiredText("Full name").max(100, "Full name must be at most 100 characters"),
   email: emailSchema,
   password: z
-    .string({ error: "Password is required" })
+    .string({ error: missingOr("Password", "Password must be text") })
+    .min(1, { error: requiredMessage("Password"), abort: true })
     .min(8, "Password must be at least 8 characters")
     // bcrypt only uses the first 72 bytes; reject longer input instead of truncating silently.
     .max(72, "Password must be at most 72 characters"),
@@ -24,7 +20,10 @@ export const signupSchema = z.object({
 
 export const loginSchema = z.object({
   email: emailSchema,
-  password: z.string({ error: "Password is required" }).min(1, "Password is required"),
+  // Not trimmed: spaces can be part of a password.
+  password: z
+    .string({ error: missingOr("Password", "Password must be text") })
+    .min(1, requiredMessage("Password")),
 });
 
 export type SignupInput = z.infer<typeof signupSchema>;

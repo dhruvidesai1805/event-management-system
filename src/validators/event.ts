@@ -1,36 +1,38 @@
 import { z } from "zod";
 import { isValidTimeZone, zonedWallTimeToUtc } from "@/lib/time";
+import { missingOr, requiredText } from "@/validators/required";
 
 // Field schemas shared by the API (JSON payload) and the client form.
-export const titleSchema = z
-  .string({ error: "Title is required" })
-  .trim()
+// Empty fields always read "<Label> is required" (see requiredText).
+export const titleSchema = requiredText("Title")
   .min(3, "Title must be at least 3 characters")
   .max(150, "Title must be at most 150 characters");
 
-export const descriptionSchema = z
-  .string({ error: "Description is required" })
-  .trim()
-  .min(1, "Description is required")
-  .max(5000, "Description must be at most 5000 characters");
+export const descriptionSchema = requiredText("Description").max(
+  5000,
+  "Description must be at most 5000 characters",
+);
 
-export const locationSchema = z
-  .string({ error: "Location is required" })
-  .trim()
-  .min(1, "Location is required")
-  .max(250, "Location must be at most 250 characters");
+export const locationSchema = requiredText("Location").max(
+  250,
+  "Location must be at most 250 characters",
+);
 
 export const capacitySchema = z
-  .number({ error: "Capacity must be a number" })
+  .number({ error: missingOr("Capacity", "Capacity must be a number") })
   .int("Capacity must be a whole number")
   .min(1, "Capacity must be at least 1");
 
-export const timeZoneSchema = z
-  .string({ error: "Time zone is required" })
-  .refine(isValidTimeZone, "Choose a valid time zone");
+export const timeZoneSchema = requiredText("Time zone").refine(
+  isValidTimeZone,
+  "Choose a valid time zone",
+);
 
 export const startsAtSchema = z.iso
-  .datetime({ offset: true, error: "Start time must be an ISO 8601 date-time" })
+  .datetime({
+    offset: true,
+    error: missingOr("Start time", "Start time must be an ISO 8601 date-time"),
+  })
   .transform((value) => new Date(value));
 
 /** API payload for POST /api/organizer/events. */
@@ -58,14 +60,17 @@ export type UpdateEventInput = z.infer<typeof updateEventSchema>;
 export const eventFormSchema = z.object({
   title: titleSchema,
   description: descriptionSchema,
-  date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Choose a date"),
-  time: z.string().regex(/^\d{2}:\d{2}$/, "Choose a time"),
+  date: requiredText("Date").regex(/^\d{4}-\d{2}-\d{2}$/, "Enter a valid date"),
+  time: requiredText("Start time").regex(/^\d{2}:\d{2}$/, "Enter a valid time"),
   timeZone: timeZoneSchema,
   location: locationSchema,
-  capacity: z.coerce
-    .number({ error: "Capacity must be a number" })
-    .int("Capacity must be a whole number")
-    .min(1, "Capacity must be at least 1"),
+  // The number input gives a string; an empty one must not coerce to 0.
+  capacity: requiredText("Capacity").pipe(
+    z.coerce
+      .number<string>({ error: "Capacity must be a number" })
+      .int("Capacity must be a whole number")
+      .min(1, "Capacity must be at least 1"),
+  ),
 });
 
 export type EventFormValues = z.input<typeof eventFormSchema>;

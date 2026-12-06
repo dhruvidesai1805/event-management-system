@@ -109,7 +109,7 @@ export function SignupForm() {
           Choosing a role at signup is a demo shortcut.
         </p>
       </fieldset>
-      <FormField id="name" label="Full name" error={errors.name}>
+      <FormField required id="name" label="Full name" error={errors.name}>
         <Input
           {...fieldAria("name", errors.name)}
           autoComplete="name"
@@ -118,7 +118,7 @@ export function SignupForm() {
           onChange={(e) => setValues({ ...values, name: e.target.value })}
         />
       </FormField>
-      <FormField id="email" label="Email" error={errors.email}>
+      <FormField required id="email" label="Email" error={errors.email}>
         <Input
           {...fieldAria("email", errors.email)}
           type="email"
@@ -129,6 +129,7 @@ export function SignupForm() {
         />
       </FormField>
       <FormField
+        required
         id="password"
         label="Password"
         error={errors.password}

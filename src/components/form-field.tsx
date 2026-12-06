@@ -7,17 +7,30 @@ export function FormField({
   label,
   error,
   hint,
+  required,
   children,
 }: {
   id: string;
   label: string;
   error?: string;
   hint?: ReactNode;
+  /** Shows a red asterisk after the label (and "required" for screen readers). */
+  required?: boolean;
   children: ReactNode;
 }) {
   return (
     <div className="space-y-2">
-      <Label htmlFor={id}>{label}</Label>
+      <Label htmlFor={id}>
+        {label}
+        {required && (
+          <>
+            <span aria-hidden="true" className="-ml-1 text-destructive">
+              *
+            </span>
+            <span className="sr-only">(required)</span>
+          </>
+        )}
+      </Label>
       {children}
       {error ? (
         <p id={`${id}-error`} className="text-sm font-medium text-destructive" role="alert">

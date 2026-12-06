@@ -61,7 +61,7 @@ export function LoginForm() {
           {formError}
         </div>
       )}
-      <FormField id="email" label="Email" error={errors.email}>
+      <FormField required id="email" label="Email" error={errors.email}>
         <Input
           {...fieldAria("email", errors.email)}
           type="email"
@@ -71,7 +71,7 @@ export function LoginForm() {
           onChange={(e) => setValues({ ...values, email: e.target.value })}
         />
       </FormField>
-      <FormField id="password" label="Password" error={errors.password}>
+      <FormField required id="password" label="Password" error={errors.password}>
         <Input
           {...fieldAria("password", errors.password)}
           type="password"
