@@ -1,0 +1,30 @@
+services:
+  mongo:
+    image: mongo:7
+    container_name: event-app-mongo
+    command: ["mongod", "--replSet", "rs0", "--bind_ip_all", "--port", "27017"]
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongo-data:/data/db
+    healthcheck:
+      # Idempotent: initiates the single-node replica set on first run, then
+      # reports healthy only once this node is PRIMARY (transactions need it).
+      test:
+        - CMD
+        - mongosh
+        - --quiet
+        - --eval
+        - >
+          try { rs.status() } catch (e) {
+            rs.initiate({ _id: "rs0", members: [{ _id: 0, host: "localhost:27017" }] })
+          }
+          if (!db.hello().isWritablePrimary) { quit(1) }
+      interval: 5s
+      timeout: 10s
+      start_period: 10s
+      retries: 30
+    restart: unless-stopped
+
+volumes:
+  mongo-data:

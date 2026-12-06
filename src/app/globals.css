@@ -1,0 +1,298 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+
+@custom-variant dark (&:is(.dark *));
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --font-sans: var(--font-sans);
+  --font-mono: var(--font-geist-mono);
+  --font-heading: var(--font-heading);
+  --color-sidebar-ring: var(--sidebar-ring);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar: var(--sidebar);
+  --color-chart-5: var(--chart-5);
+  --color-chart-4: var(--chart-4);
+  --color-chart-3: var(--chart-3);
+  --color-chart-2: var(--chart-2);
+  --color-chart-1: var(--chart-1);
+  --color-ring: var(--ring);
+  --color-input: var(--input);
+  --color-border: var(--border);
+  --color-destructive: var(--destructive);
+  --color-success: var(--success);
+  --color-success-border: var(--success-border);
+  --color-warning: var(--warning);
+  --color-primary-active: var(--primary-active);
+  --color-ink: var(--ink);
+  --color-body: var(--body);
+  --color-hairline: var(--hairline);
+  --color-border-strong: var(--border-strong);
+  --color-surface-soft: var(--surface-soft);
+  --color-surface-warm: var(--surface-warm);
+  --color-surface-strong: var(--surface-strong);
+  --color-surface-dark: var(--surface-dark);
+  --color-link: var(--link);
+  --color-link-active: var(--link-active);
+  --color-info: var(--info);
+  --color-info-border: var(--info-border);
+  --color-coral: var(--signature-coral);
+  --color-forest: var(--signature-forest);
+  --color-cream: var(--signature-cream);
+  --color-peach: var(--signature-peach);
+  --color-mint: var(--signature-mint);
+  --color-yellow: var(--signature-yellow);
+  --color-mustard: var(--signature-mustard);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-accent: var(--accent);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-muted: var(--muted);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-secondary: var(--secondary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary: var(--primary);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-popover: var(--popover);
+  --color-card-foreground: var(--card-foreground);
+  --color-card: var(--card);
+  --radius-xs: 2px;
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 12px;
+  --radius-xl: 12px;
+  --radius-2xl: 12px;
+  --radius-3xl: 12px;
+  --radius-4xl: 6px;
+  --radius-card: 10px;
+}
+
+/*
+ * Design tokens adapted from the Airtable-style DESIGN.md on getdesign.md:
+ * white canvas, near-black ink, hairline borders, flat colour-blocked surfaces.
+ * Brand identity (name, logo) remains this project's own.
+ */
+:root {
+  --ink: #181d26;
+  --body: #333840;
+  --hairline: #dddddd;
+  --border-strong: #9297a0;
+  --surface-soft: #f8fafc;
+  /* Warm off-white canvas for the home hero, so it reads apart from white sections. */
+  --surface-warm: #faf8f4;
+  --surface-strong: #e0e2e6;
+  --surface-dark: #181d26;
+  --primary-active: #0d1218;
+  --link: #1b61c9;
+  --link-active: #1a3866;
+  --info: #254fad;
+  --info-border: #458fff;
+  --success: #006400;
+  --success-border: #39bf45;
+  --warning: #d9a441;
+  --signature-coral: #aa2d00;
+  --signature-forest: #0a2e0e;
+  --signature-cream: #f5e9d4;
+  --signature-peach: #fcab79;
+  --signature-mint: #a8d8c4;
+  --signature-yellow: #f4d35e;
+  --signature-mustard: #d9a441;
+
+  --background: #ffffff;
+  --foreground: var(--ink);
+  --card: #ffffff;
+  --card-foreground: var(--ink);
+  --popover: #ffffff;
+  --popover-foreground: var(--ink);
+  --primary: var(--ink);
+  --primary-foreground: #ffffff;
+  --secondary: var(--surface-soft);
+  --secondary-foreground: var(--ink);
+  --muted: var(--surface-soft);
+  --muted-foreground: #41454d;
+  --accent: var(--surface-soft);
+  --accent-foreground: var(--ink);
+  --destructive: var(--signature-coral);
+  --border: var(--hairline);
+  --input: var(--hairline);
+  --ring: var(--info-border);
+  --chart-1: var(--ink);
+  --chart-2: var(--signature-coral);
+  --chart-3: var(--signature-forest);
+  --chart-4: var(--signature-mustard);
+  --chart-5: var(--link);
+  --radius: 0.75rem;
+  --sidebar: #ffffff;
+  --sidebar-foreground: var(--ink);
+  --sidebar-primary: var(--ink);
+  --sidebar-primary-foreground: #ffffff;
+  --sidebar-accent: var(--surface-soft);
+  --sidebar-accent-foreground: var(--ink);
+  --sidebar-border: var(--hairline);
+  --sidebar-ring: var(--info-border);
+}
+
+.dark {
+  --background: oklch(0.145 0 0);
+  --foreground: oklch(0.985 0 0);
+  --card: oklch(0.205 0 0);
+  --card-foreground: oklch(0.985 0 0);
+  --popover: oklch(0.205 0 0);
+  --popover-foreground: oklch(0.985 0 0);
+  --primary: oklch(0.922 0 0);
+  --primary-foreground: oklch(0.205 0 0);
+  --secondary: oklch(0.269 0 0);
+  --secondary-foreground: oklch(0.985 0 0);
+  --muted: oklch(0.269 0 0);
+  --muted-foreground: oklch(0.708 0 0);
+  --accent: oklch(0.269 0 0);
+  --accent-foreground: oklch(0.985 0 0);
+  --destructive: oklch(0.704 0.191 22.216);
+  --border: oklch(1 0 0 / 10%);
+  --input: oklch(1 0 0 / 15%);
+  --ring: oklch(0.556 0 0);
+  --chart-1: oklch(0.87 0 0);
+  --chart-2: oklch(0.556 0 0);
+  --chart-3: oklch(0.439 0 0);
+  --chart-4: oklch(0.371 0 0);
+  --chart-5: oklch(0.269 0 0);
+  --sidebar: oklch(0.205 0 0);
+  --sidebar-foreground: oklch(0.985 0 0);
+  --sidebar-primary: oklch(0.488 0.243 264.376);
+  --sidebar-primary-foreground: oklch(0.985 0 0);
+  --sidebar-accent: oklch(0.269 0 0);
+  --sidebar-accent-foreground: oklch(0.985 0 0);
+  --sidebar-border: oklch(1 0 0 / 10%);
+  --sidebar-ring: oklch(0.556 0 0);
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  body {
+    @apply bg-background text-foreground;
+  }
+  button:not(:disabled), [role="button"]:not(:disabled) {
+    cursor: pointer;
+  }
+  html {
+    @apply font-sans;
+  }
+}
+
+@layer base {
+  body {
+    color: var(--body);
+    font-size: 14px;
+    line-height: 1.25;
+  }
+  h1, h2, h3, h4 {
+    color: var(--ink);
+    font-family: var(--font-heading);
+  }
+}
+
+/* Type scale from the spec. Display weights never exceed 500. */
+@utility text-display-xl {
+  font-size: 48px;
+  line-height: 1.1;
+  font-weight: 500;
+}
+
+@utility text-display-lg {
+  font-size: 40px;
+  line-height: 1.2;
+  font-weight: 400;
+}
+
+@utility text-display-md {
+  font-size: 32px;
+  line-height: 1.2;
+  font-weight: 400;
+}
+
+@utility text-title-lg {
+  font-size: 24px;
+  line-height: 1.35;
+  font-weight: 400;
+  letter-spacing: 0.12px;
+}
+
+@utility text-title-md {
+  font-size: 20px;
+  line-height: 1.5;
+  font-weight: 400;
+}
+
+@utility text-title-sm {
+  font-size: 18px;
+  line-height: 1.4;
+  font-weight: 500;
+}
+
+@utility text-label-md {
+  font-size: 16px;
+  line-height: 1.4;
+  font-weight: 500;
+}
+
+@utility text-body-md {
+  font-size: 14px;
+  line-height: 1.25;
+  font-weight: 400;
+}
+
+@utility text-caption {
+  font-size: 14px;
+  line-height: 1.35;
+  font-weight: 500;
+  letter-spacing: 0.16px;
+}
+
+@utility section-y {
+  padding-block: 96px;
+}
+
+/* Story progress bar on the home spotlight card. */
+@keyframes story-progress {
+  from { width: 0%; }
+  to { width: 100%; }
+}
+
+/*
+ * Layered "3D" elevation for landing-page cards: a tight contact shadow, a mid
+ * shadow and a long soft ambient one, all tinted with ink so they stay neutral.
+ */
+@utility shadow-3d {
+  box-shadow:
+    0 1px 1px rgb(24 29 38 / 0.05),
+    0 3px 6px -1px rgb(24 29 38 / 0.07),
+    0 10px 20px -6px rgb(24 29 38 / 0.12),
+    0 28px 48px -16px rgb(24 29 38 / 0.18);
+}
+
+@utility shadow-3d-lg {
+  box-shadow:
+    0 2px 2px rgb(24 29 38 / 0.05),
+    0 6px 12px -2px rgb(24 29 38 / 0.08),
+    0 18px 32px -8px rgb(24 29 38 / 0.16),
+    0 44px 72px -20px rgb(24 29 38 / 0.26);
+}
+
+/* For solid colour slabs: adds a light top edge and a darker bottom edge for thickness. */
+@utility shadow-3d-slab {
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.14),
+    inset 0 -3px 0 rgb(0 0 0 / 0.18),
+    0 1px 1px rgb(24 29 38 / 0.06),
+    0 4px 8px -2px rgb(24 29 38 / 0.10),
+    0 14px 28px -8px rgb(24 29 38 / 0.18),
+    0 36px 56px -20px rgb(24 29 38 / 0.24);
+}
